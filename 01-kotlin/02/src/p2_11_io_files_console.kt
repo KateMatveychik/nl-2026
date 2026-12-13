@@ -7,16 +7,19 @@ fun main() {
     val user = readlnOrNull()?.ifBlank { "Гость" } ?: "Гость"
     println("Привет, $user!")
 
-    // 2. Запись и чтение файла средствами стандартной библиотеки Kotlin
-    val logFile = File("session_log.txt")
-    logFile.writeText("Сессия запущена: пользователь $user\n")
-    logFile.appendText("Статус: успешно обработано\n")
+    // 2. Уникальный временный файл — не перезаписывает и не удаляет чужие файлы
+    val logFile = File.createTempFile("session_log_", ".txt")
+    try {
+        logFile.writeText("Сессия запущена: пользователь $user\n")
+        logFile.appendText("Статус: успешно обработано\n")
 
-    // 3. Построчное чтение с автоматическим закрытием ресурса (useLines)
-    val lineCount = logFile.useLines { lines ->
-        lines.forEach { line -> println("Прочитано: $line") }
+        // 3. Построчное чтение с автоматическим закрытием ресурса (useLines)
+        val lineCount = logFile.useLines { lines ->
+            lines.onEach { line -> println("Прочитано: $line") }.count()
+        }
+        println("Прочитано строк: $lineCount")
+    } finally {
+        // Гарантированное удаление временного файла
+        logFile.delete()
     }
-
-    // Удаление временного файла после демонстрации
-    logFile.delete()
 }

@@ -3,9 +3,14 @@
 // Пользовательский класс с собственным итератором
 class Countdown(private val start: Int) : Iterable<Int> {
     override fun iterator(): Iterator<Int> = object : Iterator<Int> {
-        var current = start
+        private var current = start
         override fun hasNext(): Boolean = current > 0
-        override fun next(): Int = current--
+        override fun next(): Int {
+            if (!hasNext()) {
+                throw NoSuchElementException("Обратный отсчёт завершён")
+            }
+            return current--
+        }
     }
 }
 
@@ -25,7 +30,7 @@ fun main() {
         .toList()
     println("Первые 3 чётных квадрата: $firstEvenSquares")
 
-    // 3. Локальный блок и функция run для изоляции переменных
+    // 3. Локальный блок run: выход из блока завершает область видимости width и height
     val area = run {
         val width = 12
         val height = 5
